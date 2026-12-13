@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gestisci allarme</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef1f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Allarme">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#eef1f6; --card:#ffffff; --ink:#142033; --muted:#6b778c; --line:#dde3ec;
+  --tot:#d6334a; --par:#e08a12; --dis:#1f9d63;
+  --shadow:0 10px 30px rgba(20,32,51,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1622; --card:#182235; --ink:#eaf0fa; --muted:#93a1b8; --line:#26334b;
+        --shadow:0 10px 30px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding:env(safe-area-inset-top,0) 20px env(safe-area-inset-bottom,0);
+  display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 8px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 0}
+.gear{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--ink);
+  box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer}
+.gear svg{width:22px;height:22px}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px 0}
+.btn{
+  flex:1;min-height:104px;max-height:170px;border:0;border-radius:26px;color:#fff;cursor:pointer;
+  display:flex;align-items:center;gap:18px;padding:0 26px;text-align:left;
+  font-size:22px;font-weight:650;letter-spacing:-.01em;box-shadow:var(--shadow);
+  transition:transform .12s ease, filter .12s ease;
+}
+.btn:active{transform:scale(.97);filter:brightness(.93)}
+.btn .ic{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.btn .ic svg{width:30px;height:30px}
+.btn small{display:block;font-size:14px;font-weight:500;opacity:.85;margin-top:2px}
+.tot{background:linear-gradient(135deg,#e5475d,var(--tot))}
+.par{background:linear-gradient(135deg,#f0a130,var(--par))}
+.dis{background:linear-gradient(135deg,#2fb978,var(--dis))}
+.sta{background:linear-gradient(135deg,#4a7bd8,#2f5fb8)}
+.cre{background:linear-gradient(135deg,#7a8699,#566174)}
+.esc{background:linear-gradient(135deg,#8a62d6,#6a43b8)}
+.zon{background:linear-gradient(135deg,#2aa7b8,#1d7f93)}
+.sheet textarea{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);outline:none;resize:vertical;min-height:130px}
+.sheet textarea:focus{border-color:var(--ink)}
+.zt{white-space:pre-wrap;font-size:19px;line-height:1.55;margin:0 0 6px;max-height:60vh;overflow:auto}
+.zt.vuoto{color:var(--muted);font-size:16px}
+.opt{display:flex;align-items:center;justify-content:space-between;background:var(--bg);
+  border-radius:16px;padding:14px 18px;box-shadow:none;border:2px solid var(--line);margin-top:14px;font-size:16px}
+.switch{position:relative;width:52px;height:32px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:32px;transition:background .2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.switch input:checked + span{background:var(--dis)}
+.switch input:checked + span::after{transform:translateX(20px)}
+.switch input:focus-visible + span{outline:3px solid var(--ink);outline-offset:2px}
+.btn:focus-visible,.gear:focus-visible,.sheet button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* impostazioni */
+.scrim{position:fixed;inset:0;background:rgba(10,16,28,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);
+  border-radius:28px 28px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0));
+  transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sheet.on{transform:none}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.sheet input[type=tel]{width:100%;font-size:20px;padding:16px;border-radius:16px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);outline:none}
+.sheet input[type=tel]:focus{border-color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1;padding:16px;border-radius:16px;border:0;font-size:17px;font-weight:600;cursor:pointer}
+.save{background:var(--ink);color:var(--card)}
+.cancel{background:var(--bg);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translate(-50%,40px);
+  background:var(--ink);color:var(--card);padding:14px 22px;border-radius:30px;font-size:15px;opacity:0;
+  transition:all .25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.t{font-weight:inherit}
+.sheet{max-height:90vh;overflow-y:auto}
+.sec{margin:22px 0 4px;font-size:17px;font-weight:650}
+.sheet input.ti{width:100%;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px;outline:none}
+.sheet input.ti:focus{border-color:var(--ink)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:12px 0 0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Gestisci allarme</h1>
+  </div>
+  <button class="gear" id="openCfg" aria-label="Impostazioni">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main>
+  <button class="btn tot" data-msg="totale">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg></span>
+    <span><b class="t">Inserimento Totale</b><small>Tutte le zone</small></span>
+  </button>
+  <button class="btn par" data-msg="p">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M12 2v20"/></svg></span>
+    <span><b class="t">Inserimento Parziale 1</b><small>Solo alcune zone</small></span>
+  </button>
+  <button class="btn par" data-msg="p2">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M12 2v20"/></svg></span>
+    <span><b class="t">Inserimento Parziale 2</b><small>Solo alcune zone</small></span>
+  </button>
+  <button class="btn dis" data-msg="d">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></span>
+    <span><b class="t">Disinserimento</b><small>Spegni l'allarme</small></span>
+  </button>
+  <button class="btn sta" data-msg="Stato">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg></span>
+    <span><b class="t">Stato</b><small>Chiedi lo stato dell'allarme</small></span>
+  </button>
+  <button class="btn cre" data-msg="Credito">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
+    <span><b class="t">Verifica Credito</b><small>Credito della SIM</small></span>
+  </button>
+  <button class="btn esc" data-msg="Escludi ">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+    <span><b class="t">Escludi Zone</b><small>Scrivi le zone da escludere</small></span>
+  </button>
+  <button class="btn zon" data-action="zone">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>
+    <span><b class="t">Nomi zone</b></span>
+  </button>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="cfgT">
+  <h2 id="cfgT">Numero dell'allarme</h2>
+  <p>Gli SMS vengono inviati a questo numero.</p>
+  <input type="tel" id="num" inputmode="tel" placeholder="+39 333 1234567" autocomplete="off">
+  <label class="opt">
+    <span>Segnale acustico all'invio</span>
+    <span class="switch"><input type="checkbox" id="beep"><span></span></span>
+  </label>
+  <h3 class="sec">Testo di "Nomi zone"</h3>
+  <p>Il testo che compare toccando quel pulsante. Puoi scrivere più righe.</p>
+  <textarea id="zoneTxt" placeholder="Zona 1 - Ingresso&#10;Zona 2 - Cucina&#10;Zona 3 - Camere"></textarea>
+  <h3 class="sec">Titoli dei pulsanti</h3>
+  <p>Cambia i nomi mostrati sui pulsanti. I messaggi inviati non cambiano.</p>
+  <div id="titles"></div>
+  <button class="link" id="resetT" type="button">Ripristina titoli originali</button>
+  <div class="row">
+    <button class="cancel" id="cancel">Annulla</button>
+    <button class="save" id="save">Salva</button>
+  </div>
+</div>
+<div class="sheet" id="viewSheet" role="dialog" aria-modal="true" aria-labelledby="viewT">
+  <h2 id="viewT">Nomi zone</h2>
+  <div class="zt" id="viewTxt"></div>
+  <div class="row"><button class="save" id="viewClose">Chiudi</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var KEY_N="allarme_numero", KEY_B="allarme_beep";
+  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  var numero=load(KEY_N)||"";
+  $("beep").checked=load(KEY_B)==="1";
+  function showDest(){}
+  showDest();
+
+  var tt;
+  function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2600)}
+
+  var KEY_T="allarme_titoli";
+  var els=document.querySelectorAll(".btn .t");
+  var defaults=[];for(var k=0;k<els.length;k++)defaults.push(els[k].textContent);
+  function loadTitles(){try{var a=JSON.parse(load(KEY_T));if(Array.isArray(a))return a}catch(e){}return[]}
+  function applyTitles(){var a=loadTitles();for(var i=0;i<els.length;i++){els[i].textContent=(a[i]&&String(a[i]).trim())||defaults[i]}}
+  function buildTitleInputs(reset){
+    var box=$("titles");box.innerHTML="";var a=reset?[]:loadTitles();
+    for(var i=0;i<els.length;i++){
+      var inp=document.createElement("input");inp.type="text";inp.className="ti";inp.maxLength=30;
+      inp.setAttribute("aria-label","Titolo pulsante "+(i+1));
+      inp.value=(a[i]&&String(a[i]).trim())||defaults[i];
+      box.appendChild(inp);
+    }
+  }
+  applyTitles();
+  $("resetT").onclick=function(){buildTitleInputs(true)};
+
+  function openCfg(){buildTitleInputs(false);$("zoneTxt").value=load(KEY_Z)||"";$("num").value=numero;$("scrim").classList.add("on");$("sheet").classList.add("on");setTimeout(function(){$("num").focus()},250)}
+  function closeCfg(){$("scrim").classList.remove("on");$("sheet").classList.remove("on")}
+  var KEY_Z="allarme_zone";
+  function closeView(){$("scrim").classList.remove("on");$("viewSheet").classList.remove("on")}
+  function closeAll(){closeCfg();closeView()}
+  function showZone(btn){
+    var t=(load(KEY_Z)||"").trim(),box=$("viewTxt");
+    $("viewT").textContent=btn.querySelector(".t").textContent;
+    if(t){box.textContent=t;box.className="zt"}
+    else{box.textContent="Nessun testo salvato. Toccando la rotella puoi scriverlo.";box.className="zt vuoto"}
+    $("scrim").classList.add("on");$("viewSheet").classList.add("on");
+  }
+  $("viewClose").onclick=closeView;
+  $("openCfg").onclick=openCfg;$("cancel").onclick=closeCfg;$("scrim").onclick=closeAll;
+  $("save").onclick=function(){
+    var v=$("num").value.replace(/[^\d+]/g,"");
+    if(v&&v.length<6){toast("Inserisci un numero valido");return}
+    if(v){numero=v;store(KEY_N,v);showDest()}
+    var inputs=$("titles").querySelectorAll("input"),arr=[];
+    for(var i=0;i<inputs.length;i++){var t=inputs[i].value.trim();arr.push(t===defaults[i]?"":t)}
+    store(KEY_T,JSON.stringify(arr));applyTitles();
+    store(KEY_Z,$("zoneTxt").value);
+    closeCfg();toast("Impostazioni salvate");
+  };
+  $("beep").onchange=function(){store(KEY_B,this.checked?"1":"0")};
+
+  function beep(){
+    try{
+      var C=window.AudioContext||window.webkitAudioContext;var c=new C();
+      var o=c.createOscillator(),g=c.createGain();
+      o.type="sine";o.frequency.value=880;o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(.0001,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.4,c.currentTime+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.35);
+      o.start();o.stop(c.currentTime+.4);
+    }catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}
+  }
+
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  document.querySelectorAll(".btn").forEach(function(b){
+    b.onclick=function(){
+      if(b.getAttribute("data-action")==="zone"){showZone(b);return}
+      if(!numero){toast("Prima imposta il numero");openCfg();return}
+      var msg=b.getAttribute("data-msg");
+      if($("beep").checked)beep();
+      var sep=ios?"&":"?";
+      window.location.href="sms:"+numero+sep+"body="+encodeURIComponent(msg);
+    };
+  });
+})();
+</script>
+</body>
+</html>
